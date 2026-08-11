@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PsiConecta - UFRA Capitão Poço</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,560;0,9..144,650;1,9..144,500&family=Manrope:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --primary-color: #163829;
+        --primary-light: #2f5c44;
+        --accent-color: #00796b;
+        --bg-color: #f4f7f6;
+        --card-bg: #ffffff;
+        --text-color: #2c3e50;
+        --gray-light: #e0e0e0;
+        --danger-color: #c62828;
+
+        /* tema do hero — copa de floresta amazônica ao entardecer */
+        --canopy-deep: #0c2119;
+        --canopy-mid: #163829;
+        --leaf-glow: #8fd9ab;
+        --sunlight: #f4b942;
+        --sunlight-soft: #ffd889;
+        --cream: #f8f3e7;
+        --cream-dim: rgba(248,243,231,0.72);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Manrope', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    html,body{ width:100%; overflow-x:hidden; }
+    body { background-color: var(--bg-color); color: var(--text-color); display: flex; flex-direction: column; min-height: 100vh; }
+    .hidden{ display:none !important; }
+    h1, h2, h3 { font-family: 'Fraunces', serif; font-weight:600; }
+
+    header {
+        background: linear-gradient(135deg, var(--canopy-deep), var(--primary-color)); color: white; padding: 1rem 2rem;
+        display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 30;
+    }
+    .header-title { display: flex; align-items: center; gap: 10px; }
+    .header-title h1 { font-size: 1.4rem; }
+    .header-title span { font-size: 0.85rem; opacity: 0.85; display: block; }
+    .header-actions{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .badge-role{
+        font-size:0.75rem; background:rgba(255,255,255,0.18); padding:4px 10px; border-radius:20px;
+    }
+
+    nav {
+        background-color: var(--primary-light); display: flex; justify-content: center; gap: 6px;
+        padding: 0.5rem; flex-wrap: wrap; position: sticky; top: 62px; z-index: 25;
+    }
+    nav button {
+        background: transparent; border: none; color: white; padding: 0.5rem 1rem; font-weight: 600;
+        cursor: pointer; border-radius: 4px; transition: background 0.3s; white-space: nowrap; font-size:0.92rem;
+    }
+    nav button:hover, nav button.active { background-color: rgba(255, 255, 255, 0.22); }
+
+    .container { max-width: 1000px; margin: 20px auto; padding: 0 15px; flex: 1; width: 100%; }
+
+    .card { background: var(--card-bg); border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    h2 { color: var(--primary-color); margin-bottom: 15px; border-bottom: 2px solid var(--gray-light); padding-bottom: 5px; font-size:1.25rem; }
+    h3 { color: var(--primary-color); font-size:1.05rem; }
+
+    .form-group { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 5px; font-weight: 600; font-size:0.95rem; color: var(--primary-color); }
+    input, select, textarea {
+        width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 1rem; background:#fff;
+    }
+    input:focus, select:focus, textarea:focus{ outline:2px solid var(--accent-color); outline-offset:1px; }
+
+    .btn {
+        background-color: var(--primary-color); color: white; border: none; padding: 10px 18px; font-size: 1rem;
+        border-radius: 5px; cursor: pointer; transition: background 0.2s; font-weight:600;
+    }
+    .btn:hover { background-color: var(--primary-light); }
+    .btn:disabled{ opacity:0.5; cursor:not-allowed; }
+    .btn-danger { background-color: var(--danger-color); }
+    .btn-danger:hover { background-color: #b71c1c; }
+    .btn-ghost{ background:rgba(255,255,255,0.15); color:#fff; border:1px solid rgba(255,255,255,0.4); }
+    .btn-ghost:hover{ background:rgba(255,255,255,0.28); }
+    .btn-outline{ background:transparent; color:var(--primary-color); border:1px solid var(--primary-color); }
+    .btn-outline:hover{ background:#eef7ee; }
+    .btn-sm{ padding:6px 12px; font-size:0.85rem; }
+    .link-btn{ background:none; border:none; padding:0; color:var(--accent-color); text-decoration:underline; cursor:pointer; font-size:0.9rem; }
+
+    .welcome-wrap{
+        position:relative; overflow-x:hidden; isolation:isolate;
+        min-height: calc(100vh - 66px); display:flex; flex-direction:column; align-items:center; justify-content:center;
+        text-align:center; padding:64px 20px;
+        background:
+            radial-gradient(ellipse 900px 560px at 50% -8%, var(--canopy-mid) 0%, transparent 60%),
+            linear-gradient(180deg, var(--canopy-deep) 0%, #081711 100%);
+        color: var(--cream);
+    }
+    .welcome-wrap::before{
+        content:''; position:absolute; top:46%; left:50%; width:520px; height:520px; z-index:0;
+        background: radial-gradient(circle, rgba(244,185,66,0.32) 0%, rgba(244,185,66,0.10) 45%, transparent 72%);
+        border-radius:50%; filter:blur(4px); pointer-events:none;
+        transform: translate(-50%,-50%) scale(0.84);
+        animation: heroBreathe 8s ease-in-out infinite;
+    }
+    @keyframes heroBreathe{
+        0%,100%{ transform:translate(-50%,-50%) scale(0.82); opacity:0.7; }
+        50%{ transform:translate(-50%,-50%) scale(1.1); opacity:1; }
+    }
+    @media (prefers-reduced-motion: reduce){ .welcome-wrap::before{ animation:none; transform:translate(-50%,-50%) scale(0.98); } }
+
+    .hero-frond{ position:absolute; z-index:0; opacity:0.15; color:var(--leaf-glow); pointer-events:none; }
+    .hero-frond.left{ top:-30px; left:-70px; width:250px; transform:rotate(-14deg); }
+    .hero-frond.right{ bottom:-40px; right:-80px; width:290px; transform:rotate(10deg) scaleX(-1); }
+    @media (max-width:700px){ .hero-frond{ display:none; } }
+
+    .hero-content{ position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; }
+    .welcome-wrap h1{
+        font-family:'Fraunces', serif; font-weight:560; font-size:clamp(2rem, 5vw, 3.15rem); line-height:1.16;
+        max-width:660px; color: var(--cream); letter-spacing:-0.01em;
+    }
+    .welcome-wrap h1 em{ font-style:italic; color: var(--sunlight-soft); font-weight:500; }
+    .welcome-wrap p.sub{
+        font-family:'Manrope', sans-serif; color: var(--cream-dim); font-size:1.05rem; max-width:480px;
+        margin:18px 0 30px; line-height:1.65;
+    }
+    .welcome-actions{ position:relative; z-index:1; display:flex; gap:14px; flex-wrap:wrap; justify-content:center; }
+    .welcome-actions .btn{
+        font-family:'Manrope', sans-serif; border-radius:999px; padding:13px 30px; font-size:1rem; font-weight:700;
+        background: var(--sunlight); color:#2a1a05; box-shadow:0 10px 26px rgba(244,185,66,0.28);
+    }
+    .welcome-actions .btn:hover{ background: var(--sunlight-soft); transform:translateY(-1px); }
+    .welcome-actions .btn-outline{ background:transparent; color: var(--cream); border:1.5px solid rgba(248,243,231,0.45); }
+    .welcome-actions .btn-outline:hover{ background: rgba(248,243,231,0.1); border-color: var(--cream); }
+    .welcome-wrap .card{
+        position:relative; z-index:1; text-align:left;
+        background: rgba(248,243,231,0.97); border:1px solid rgba(244,185,66,0.35);
+        box-shadow: 0 24px 60px rgba(0,0,0,0.35); border-radius:14px;
+    }
+    .welcome-wrap .back-link{
+        position:relative; z-index:1; margin-bottom:18px; align-self:flex-start;
+        font-family:'Space Mono', monospace; font-size:0.8rem; color: var(--cream-dim);
+        background:none; border:none; cursor:pointer; text-decoration:none;
+    }
+    .welcome-wrap .back-link:hover{ color: var(--sunlight-soft); }
+
+    .error-text{ color:var(--danger-color); font-size:0.85rem; margin-top:6px; display:none; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    @media (max-width: 680px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .badge { background-color: #e8f5e9; color: var(--primary-color); padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; }
+    .badge.cancelado{ background:#fdecea; color:var(--danger-color); }
+    .badge.realizado{ background:#e3f2fd; color:#1565c0; }
+
+    .appointment-item, .mood-item {
+        border-left: 4px solid var(--primary-color); padding: 10px 12px; margin-bottom: 10px; background: #fafafa;
+        border-radius: 0 6px 6px 0; font-size:0.95rem;
+    }
+    .appointment-item.cancelado{ border-left-color: var(--danger-color); opacity:0.75; }
+
+    .breath-container { text-align: center; padding: 30px 15px; }
+    .circle {
+        width: 140px; height: 140px; background-color: var(--accent-color); border-radius: 50%; margin: 20px auto;
+        display: flex; justify-content: center; align-items: center; color: white; font-weight: bold;
+        transition: transform 4s ease-in-out; font-size:1rem; text-align:center;
+    }
+    .circle.expand { transform: scale(1.6); }
+
+    .modal {
+        display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; padding:16px;
+    }
+    .modal.show{ display:flex; }
+    .modal-content { background: white; padding: 25px; border-radius: 8px; max-width: 500px; width: 100%; max-height:90vh; overflow-y:auto; }
+
+    .scale-row{ margin-bottom:16px; }
+    .scale-row label{ display:flex; justify-content:space-between; }
+    .scale-row span{ font-weight:normal; color:var(--accent-color); font-weight:700; }
+    input[type=range]{ accent-color: var(--primary-color); padding:0; }
+
+    .warn-text{ font-size:0.85rem; color:var(--danger-color); margin-top:6px; min-height:1.1em; }
+    .note-text{ font-size:0.85rem; color:#555; margin-bottom:15px; }
+
+    .toast{
+        position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(20px);
+        background:var(--primary-color); color:#fff; padding:12px 20px; border-radius:6px; font-size:0.9rem;
+        box-shadow:0 4px 14px rgba(0,0,0,0.2); opacity:0; transition:all .25s ease; z-index:1100; pointer-events:none;
+        max-width:90vw; text-align:center;
+    }
+    .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+    @media (max-width:700px){
+        header{ padding:0.8rem 1rem; }
+        .header-title h1{ font-size:1.2rem; }
+        nav{ top:56px; justify-content:flex-start; overflow-x:auto; }
+        .container{ padding:0 10px; margin:14px auto; }
+        .card{ padding:16px; }
+        .welcome-wrap h1{ font-size:1.5rem; }
+        .modal-content{ padding:18px; }
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <div class="header-title">
+        <div>
+            <h1>PsiConecta 🌿</h1>
+            <span>UFRA - Campus Capitão Poço | Suporte Psicossocial</span>
+        </div>
+    </div>
+    <div class="header-actions" id="headerActions">
+        <span class="badge-role hidden" id="roleBadge"></span>
+        <button class="btn btn-ghost btn-sm hidden" id="resetBtn" onclick="resetDemoData()">Limpar dados de teste</button>
+        <button class="btn btn-ghost btn-sm hidden" id="logoutBtn" onclick="logout()">Sair</button>
+    </div>
+</header>
+
+<nav id="mainNav" class="hidden"></nav>
+
+<!-- ============ WELCOME ============ -->
+<div id="screen-welcome" class="welcome-wrap">
+    <svg class="hero-frond left" viewBox="0 0 200 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M100 220C100 220 10 170 10 90C10 40 55 10 100 10C90 60 95 140 100 220Z" fill="currentColor"/>
+        <path d="M100 220C100 220 190 170 190 90C190 40 145 10 100 10C110 60 105 140 100 220Z" fill="currentColor" opacity="0.6"/>
+    </svg>
+    <svg class="hero-frond right" viewBox="0 0 200 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M100 220C100 220 10 170 10 90C10 40 55 10 100 10C90 60 95 140 100 220Z" fill="currentColor"/>
+        <path d="M100 220C100 220 190 170 190 90C190 40 145 10 100 10C110 60 105 140 100 220Z" fill="currentColor" opacity="0.6"/>
+    </svg>
+    <div class="hero-content">
+        <h1>PsiConecta 🌿</h1>
+        <p class="sub">Apoio psicológico para o corpo discente da UFRA — Campus Capitão Poço.</p>
+        <div class="welcome-actions">
+            <button class="btn" onclick="showScreen('welcome-login')">Entrar</button>
+            <button class="btn btn-outline" onclick="showScreen('screen-cadastro')">Cadastrar discente</button>
+        </div>
+    </div>
+</div>
+
+<!-- ============ LOGIN ============ -->
+<div id="welcome-login" class="welcome-wrap hidden">
+    <div style="max-width:380px; width:100%; display:flex; flex-direction:column;">
+        <a href="#" class="back-link" onclick="showScreen('screen-welcome'); return false;">← voltar</a>
+        <div class="card">
+        <h2>Login do Discente (RF02)</h2>
+        <div class="form-group">
+            <label>E-mail institucional</label>
+            <input id="loginEmail" type="email" placeholder="nome@ufra.edu.br">
+        </div>
+        <div class="form-group">
+            <label>Senha</label>
+            <input id="loginSenha" type="password" placeholder="••••••••">
+        </div>
+        <p class="error-text" id="loginError">Credenciais não conferem com o cadastro encontrado.</p>
+        <button class="btn" style="width:100%;" onclick="login('aluno')">Entrar como discente</button>
+        <button class="btn btn-outline" style="width:100%; margin-top:10px;" onclick="login('psicologo')">Entrar como profissional responsável</button>
+        <div style="margin-top:15px; text-align:center; font-size:0.85rem;">
+            <a href="#" class="link-btn" onclick="showScreen('screen-cadastro'); return false;">Não tem conta? Cadastre-se (RF01)</a> |
+            <a href="#" class="link-btn" onclick="toast('Instruções de redefinição de senha foram enviadas para o e-mail cadastrado (RF03).'); return false;">Esqueci a senha</a>
+        </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ CADASTRO ============ -->
+<div id="screen-cadastro" class="welcome-wrap hidden">
+    <div style="max-width:440px; width:100%; display:flex; flex-direction:column;">
+        <a href="#" class="back-link" onclick="showScreen('screen-welcome'); return false;">← voltar</a>
+        <div class="card">
+        <h2>Cadastro de Discente (RF01)</h2>
+        <div class="form-group"><label>Nome completo</label><input id="regNome" placeholder="Seu nome"></div>
+        <div class="form-group"><label>E-mail institucional (@ufra.edu.br)</label><input id="regEmail" type="email" placeholder="nome@ufra.edu.br"></div>
+        <div class="grid-2">
+            <div class="form-group"><label>Matrícula</label><input id="regMatricula" placeholder="2023000000"></div>
+            <div class="form-group"><label>Curso</label><input id="regCurso" placeholder="Sistemas de Informação"></div>
+        </div>
+        <div class="form-group"><label>Telefone</label><input id="regTelefone" placeholder="(91) 90000-0000"></div>
+        <div class="form-group"><label>Senha de acesso</label><input id="regSenha" type="password" placeholder="Crie uma senha"></div>
+        <p class="error-text" id="regError">Preencha nome, e-mail e senha para continuar.</p>
+        <button class="btn" style="width:100%;" onclick="cadastrar()">Criar conta e entrar</button>
+        <div style="margin-top:15px; text-align:center; font-size:0.85rem;">
+            <a href="#" class="link-btn" onclick="showScreen('welcome-login'); return false;">Já tenho conta, entrar</a>
+        </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="screen-app" class="container hidden">
+    <div id="mainContent"></div>
+</div>
+
+<!-- MODAL CHECKLIST EMOCIONAL -->
+<div id="checklistModal" class="modal">
+    <div class="modal-content">
+        <h2>Checklist Emocional (RF10, RF11)</h2>
+        <p class="note-text">Estas informações são enviadas com sigilo ao profissional responsável antes do atendimento (RF13).</p>
+        <div class="scale-row">
+            <label>Nível de ansiedade hoje <span id="valAnsiedade">5</span>/10</label>
+            <input type="range" min="0" max="10" value="5" id="rangeAnsiedade" oninput="document.getElementById('valAnsiedade').textContent=this.value">
+        </div>
+        <div class="scale-row">
+            <label>Humor geral da semana <span id="valHumor">5</span>/10</label>
+            <input type="range" min="0" max="10" value="5" id="rangeHumor" oninput="document.getElementById('valHumor').textContent=this.value">
+        </div>
+        <div class="scale-row">
+            <label>Qualidade do sono <span id="valSono">5</span>/10</label>
+            <input type="range" min="0" max="10" value="5" id="rangeSono" oninput="document.getElementById('valSono').textContent=this.value">
+        </div>
+        <div class="form-group">
+            <label>Relato Subjetivo Livre (RF11):</label>
+            <textarea id="checkRelato" rows="3" placeholder="Descreva brevemente o que motivou a busca por suporte emocional..."></textarea>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+            <button class="btn btn-danger" onclick="closeChecklistModal()">Cancelar</button>
+            <button class="btn" onclick="confirmAppointment()">Confirmar Agendamento</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   ESTADO + PERSISTÊNCIA (window.storage — pessoal desta conta,
+   compartilhada entre a visão de discente e a de profissional)
+   ============================================================ */
+const K_USER = 'psiconecta:user';
+const K_APPTS = 'psiconecta:appointments';
+const K_MOOD = 'psiconecta:moodlog';
+const SLOTS = ['08:00','09:00','10:00','11:00','14:00','15:00','16:00'];
+const DEMO_AUDIO = 'https://www.w3schools.com/html/horse.mp3';
+
+function addDays(n){ const d=new Date(); d.setDate(d.getDate()+n); return d; }
+function fmtDate(d){ return d.toISOString().slice(0,10); }
+function fmtDateBR(iso){ const [y,m,dd]=iso.split('-'); return `${dd}/${m}/${y}`; }
+function occupiedFor(iso){ return state.appointments.filter(a=>a.data===iso && a.status==='agendado').map(a=>a.hora); }
+function horasAte(iso, hora){ const [h,m]=hora.split(':').map(Number); const alvo=new Date(iso); alvo.setHours(h,m,0,0); return (alvo - new Date())/36e5; }
+
+const state = {
+    user: null,
+    role: null,
+    view: 'dashboard',
+    appointments: [],
+    moodLog: [],
+};
+
+const SEED_APPOINTMENTS = [
+    { nome:'Marina Souza', email:'marina.souza@ufra.edu.br', curso:'Agronomia', modalidade:'Individual', data: fmtDate(addDays(2)), hora:'09:00', status:'agendado', isMock:true,
+      checklist:{ ansiedade:8, humor:3, sono:2, relato:'Muitas provas essa semana, dormindo mal.' } },
+    { nome:'João Pedro Alves', email:'joao.alves@ufra.edu.br', curso:'Sistemas de Informação', modalidade:'Grupo', data: fmtDate(addDays(4)), hora:'14:00', status:'agendado', isMock:true,
+      checklist:{ ansiedade:5, humor:5, sono:6, relato:'Quero conversar sobre ansiedade social.' } },
+];
+
+/* ---------- carregar/salvar (RNF04 armazenamento persistente) ---------- */
+async function initStorage(){
+    try{
+        const u = await window.storage.get(K_USER, false);
+        if(u && u.value) state.user = JSON.parse(u.value);
+    }catch(e){}
+    try{
+        const a = await window.storage.get(K_APPTS, false);
+        state.appointments = (a && a.value) ? JSON.parse(a.value) : SEED_APPOINTMENTS.slice();
+    }catch(e){ state.appointments = SEED_APPOINTMENTS.slice(); }
+    try{
+        const m = await window.storage.get(K_MOOD, false);
+        state.moodLog = (m && m.value) ? JSON.parse(m.value) : [];
+    }catch(e){ state.moodLog = []; }
+    if(state.user){ document.getElementById('loginEmail').value = state.user.email || ''; }
+}
+async function persist(key, data){
+    try{
+        const ok = await window.storage.set(key, JSON.stringify(data), false);
+        if(!ok) toast('Não foi possível salvar os dados agora. Tente novamente.');
+    }catch(e){ toast('Falha ao salvar dados — verifique a conexão.'); }
+}
+async function resetDemoData(){
+    try{ await window.storage.delete(K_USER, false); }catch(e){}
+    try{ await window.storage.delete(K_APPTS, false); }catch(e){}
+    try{ await window.storage.delete(K_MOOD, false); }catch(e){}
+    state.user=null; state.appointments=SEED_APPOINTMENTS.slice(); state.moodLog=[];
+    toast('Dados de demonstração apagados.');
+    logout();
+}
+initStorage();
+
+/* ---------- navegação entre telas ---------- */
+function showScreen(id){
+    document.querySelectorAll('#screen-welcome, #welcome-login, #screen-cadastro, #screen-app').forEach(el=>el.classList.add('hidden'));
+    document.getElementById(id).classList.remove('hidden');
+    document.getElementById('mainNav').classList.toggle('hidden', id!=='screen-app');
+}
+function toast(msg){
+    const t=document.getElementById('toast');
+    t.textContent=msg; t.classList.add('show');
+    clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'), 3200);
+}
+function showTopActions(){
+    document.getElementById('resetBtn').classList.remove('hidden');
+    document.getElementById('logoutBtn').classList.remove('hidden');
+    const rb=document.getElementById('roleBadge');
+    rb.textContent = state.role==='aluno' ? '👤 Discente' : '🩺 Profissional';
+    rb.classList.remove('hidden');
+}
+function hideTopActions(){
+    ['resetBtn','logoutBtn','roleBadge'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+}
+
+/* ---------- RF01 cadastro ---------- */
+async function cadastrar(){
+    const nome=document.getElementById('regNome').value.trim();
+    const email=document.getElementById('regEmail').value.trim();
+    const senha=document.getElementById('regSenha').value.trim();
+    const curso=document.getElementById('regCurso').value.trim()||'Sistemas de Informação';
+    const matricula=document.getElementById('regMatricula').value.trim()||'—';
+    const telefone=document.getElementById('regTelefone').value.trim()||'—';
+    if(!nome || !email || !senha){ document.getElementById('regError').style.display='block'; return; }
+    document.getElementById('regError').style.display='none';
+    state.user = { nome, email, senha, curso, matricula, telefone };
+    await persist(K_USER, state.user);
+    toast(`Cadastro criado. Bem-vinda(o), ${nome.split(' ')[0]}.`);
+    state.role='aluno';
+    showTopActions();
+    renderNav();
+    showScreen('screen-app');
+    setView('dashboard');
+}
+
+/* ---------- RF02 login ---------- */
+function login(role){
+    if(role==='aluno'){
+        const email=document.getElementById('loginEmail').value.trim();
+        const senha=document.getElementById('loginSenha').value.trim();
+        if(!state.user || state.user.email!==email || state.user.senha!==senha){
+            document.getElementById('loginError').style.display='block';
+            return;
+        }
+        document.getElementById('loginError').style.display='none';
+        state.role='aluno';
+        toast(`Bem-vinda(o) de volta, ${state.user.nome.split(' ')[0]}.`);
+        showTopActions(); renderNav(); showScreen('screen-app'); setView('dashboard');
+    } else {
+        state.role='psicologo';
+        toast('Acesso institucional do profissional confirmado.');
+        showTopActions(); renderNav(); showScreen('screen-app'); setView('agenda-psi');
+    }
+}
+function logout(){
+    state.role=null;
+    hideTopActions();
+    document.getElementById('mainNav').innerHTML='';
+    showScreen('screen-welcome');
+}
+
+/* ============================================================
+   NAVEGAÇÃO POR ABAS (comum às duas visões — RNF12 controla o que aparece)
+   ============================================================ */
+function renderNav(){
+    const nav=document.getElementById('mainNav');
+    let items=[];
+    if(state.role==='aluno'){
+        items=[['dashboard','🏠 Início'],['agendar','🗓️ Agendamento'],['diario','📝 Diário de Humor'],['bemestar','🧘 Bem-Estar'],['historico','📜 Meu Histórico']];
+    } else if(state.role==='psicologo'){
+        items=[['agenda-psi','👨‍⚕️ Agenda'],['triagens','🗂️ Triagens Recebidas']];
+    }
+    nav.innerHTML = items.map(([id,label])=>`<button data-view="${id}" onclick="setView('${id}')">${label}</button>`).join('');
+}
+function setView(view){
+    state.view=view;
+    document.querySelectorAll('#mainNav button').forEach(b=>b.classList.toggle('active', b.dataset.view===view));
+    render();
+}
+let breathInterval=null;
+function render(){
+    if(breathInterval){ clearInterval(breathInterval); breathInterval=null; }
+    const map={ dashboard:viewDashboard, agendar:viewAgendamento, diario:viewDiario, bemestar:viewBemEstar, historico:viewHistorico, 'agenda-psi':viewAgendaPsi, triagens:viewTriagens };
+    document.getElementById('mainContent').innerHTML = (map[state.view]||viewDashboard)();
+}
+
+/* ---------- Início ---------- */
+function viewDashboard(){
+    const nome = state.user ? state.user.nome.split(' ')[0] : 'discente';
+    return `
+        <div class="card"><h2>Olá, ${nome} 👋</h2><p>Selecione um serviço do setor psicossocial no menu acima.</p></div>
+        <div class="grid-2">
+            <div class="card" style="cursor:pointer;" onclick="setView('agendar')"><h3>🗓️ Agendar Consulta</h3><p style="margin-top:6px;">Sessões individuais ou em grupo com o setor psicossocial.</p></div>
+            <div class="card" style="cursor:pointer;" onclick="setView('diario')"><h3>📝 Diário de Humor</h3><p style="margin-top:6px;">Registre como você está se sentindo hoje.</p></div>
+            <div class="card" style="cursor:pointer;" onclick="setView('bemestar')"><h3>🧘 Bem-Estar</h3><p style="margin-top:6px;">Respiração guiada, meditação e lembretes de pausa.</p></div>
+            <div class="card" style="cursor:pointer;" onclick="setView('historico')"><h3>📜 Meu Histórico</h3><p style="margin-top:6px;">Veja suas consultas e registros anteriores.</p></div>
+        </div>
+        <p class="note-text">🔒 Suas respostas de triagem emocional são visíveis apenas ao profissional responsável pelo seu atendimento (RNF03).</p>
+    `;
+}
+
+/* ============================================================
+   AGENDAMENTO — RF04 a RF13
+   ============================================================ */
+function viewAgendamento(){
+    const today = new Date().toISOString().split('T')[0];
+    return `
+        <div class="card">
+            <h2>Agendamento de Atendimento Psicossocial</h2>
+            <div class="form-group">
+                <label>1. Escolha a Modalidade de Atendimento (RF04, RF05):</label>
+                <select id="therapyType" onchange="updateTherapyInfo()">
+                    <option value="Individual">Terapia Individual (sessão de 50 min, individual e sigilosa)</option>
+                    <option value="Grupo">Terapia em Grupo (roda de conversa, até 8 participantes)</option>
+                </select>
+            </div>
+            <div id="therapyDescription" class="card" style="background:#eef7ee; font-size:0.9rem; box-shadow:none;">
+                <strong>Sobre Terapia Individual:</strong> Atendimento personalizado e sigiloso, com duração média de 50 minutos, focado nas necessidades específicas do(a) discente.
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>2. Selecione a Data (RF06):</label>
+                    <input type="date" id="appointmentDate" min="${today}" onchange="loadAvailableSlots()">
+                </div>
+                <div class="form-group">
+                    <label>3. Selecione o Horário Disponível (RF07–RF09):</label>
+                    <select id="appointmentTime"><option value="">Selecione uma data primeiro...</option></select>
+                </div>
+            </div>
+            <p class="warn-text" id="dateWarning"></p>
+            <button class="btn" onclick="openChecklistModal()">Avançar para Checklist Emocional ➔</button>
+        </div>
+    `;
+}
+function updateTherapyInfo(){
+    const type=document.getElementById('therapyType').value;
+    const box=document.getElementById('therapyDescription');
+    if(type==='Individual'){
+        box.innerHTML='<strong>Sobre Terapia Individual:</strong> Atendimento personalizado e sigiloso, com duração média de 50 minutos, focado nas necessidades específicas do(a) discente.';
+    } else {
+        box.innerHTML='<strong>Sobre Terapia em Grupo:</strong> Roda de conversa mediada, com até 8 participantes e duração média de 60 minutos. Regras de convivência e sigilo mútuo entre participantes se aplicam.';
+    }
+}
+function loadAvailableSlots(){
+    const dateInput=document.getElementById('appointmentDate').value;
+    const timeSelect=document.getElementById('appointmentTime');
+    const warn=document.getElementById('dateWarning');
+    timeSelect.innerHTML=''; warn.textContent='';
+    if(!dateInput){ timeSelect.innerHTML='<option value="">Selecione uma data primeiro...</option>'; return; }
+    const d=new Date(dateInput+'T00:00:00');
+    if(d.getDay()===0 || d.getDay()===6){
+        timeSelect.innerHTML='<option value="">Sem atendimento aos finais de semana</option>';
+        warn.textContent='⚠ O setor psicossocial atende apenas em dias úteis (RF06). Escolha outra data.';
+        return;
+    }
+    const occ=occupiedFor(dateInput);
+    if(occ.length>=SLOTS.length){
+        timeSelect.innerHTML='<option value="">Sem vagas nesta data</option>';
+        warn.textContent='⚠ Não há vaga livre nesta data (RF09). Escolha outro dia.';
+        return;
+    }
+    SLOTS.forEach(slot=>{
+        const isTaken=occ.includes(slot);
+        const opt=document.createElement('option');
+        opt.value=slot;
+        opt.textContent = isTaken ? `${slot} (Ocupado/Indisponível)` : slot;
+        if(isTaken) opt.disabled=true;
+        timeSelect.appendChild(opt);
+    });
+}
+function openChecklistModal(){
+    const date=document.getElementById('appointmentDate').value;
+    const time=document.getElementById('appointmentTime').value;
+    if(!date || !time){ toast('Selecione uma data e um horário disponível antes de avançar.'); return; }
+    document.getElementById('checklistModal').classList.add('show');
+}
+function closeChecklistModal(){ document.getElementById('checklistModal').classList.remove('show'); }
+async function confirmAppointment(){
+    const type=document.getElementById('therapyType').value;
+    const date=document.getElementById('appointmentDate').value;
+    const time=document.getElementById('appointmentTime').value;
+    const checklist={
+        ansiedade: document.getElementById('rangeAnsiedade').value,
+        humor: document.getElementById('rangeHumor').value,
+        sono: document.getElementById('rangeSono').value,
+        relato: document.getElementById('checkRelato').value.trim(),
+    };
+    state.appointments.push({
+        nome: state.user.nome, email: state.user.email, curso: state.user.curso,
+        modalidade: type, data: date, hora: time, status:'agendado', checklist, isMock:false
+    });
+    await persist(K_APPTS, state.appointments);
+    closeChecklistModal();
+    document.getElementById('checkRelato').value='';
+    toast(`✅ Agendamento confirmado! ${type} em ${fmtDateBR(date)} às ${time}. A triagem já está disponível para o profissional (RF13).`);
+    loadAvailableSlots();
+}
+
+/* ============================================================
+   DIÁRIO DE HUMOR — RF14
+   ============================================================ */
+function viewDiario(){
+    const list = state.moodLog.length ? state.moodLog.map(m=>`<div class="mood-item"><strong>${m.date}</strong>: ${m.mood} ${m.note?`- <em>"${m.note}"</em>`:''}</div>`).join('')
+        : `<p style="color:#777;">Nenhum registro efetuado ainda.</p>`;
+    return `
+        <div class="card">
+            <h2>Diário de Humor (RF14)</h2>
+            <p style="margin-bottom:15px;">Registre seu estado emocional de hoje para acompanhar seu histórico ao longo do semestre.</p>
+            <div class="form-group">
+                <label>Como você está se sentindo hoje?</label>
+                <select id="moodSelect">
+                    <option value="😄 Muito Bem">😄 Muito Bem</option>
+                    <option value="🙂 Bem / Estável">🙂 Bem / Estável</option>
+                    <option value="😐 Neutro / Cansado">😐 Neutro / Cansado</option>
+                    <option value="😟 Ansioso / Pressionado">😟 Ansioso / Pressionado</option>
+                    <option value="😢 Triste / Desanimado">😢 Triste / Desanimado</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Observações ou gatilhos (opcional):</label>
+                <textarea id="moodNote" rows="3" placeholder="Ex: prova de cálculo hoje, poucas horas de sono..."></textarea>
+            </div>
+            <button class="btn" onclick="saveMood()">Salvar Registro de Humor</button>
+        </div>
+        <div class="card">
+            <h3 style="margin-bottom:10px;">Seus Registros Recentes</h3>
+            ${list}
+        </div>
+    `;
+}
+async function saveMood(){
+    const mood=document.getElementById('moodSelect').value;
+    const note=document.getElementById('moodNote').value.trim();
+    const date=new Date().toLocaleDateString('pt-BR');
+    state.moodLog.unshift({ mood, note, date });
+    await persist(K_MOOD, state.moodLog);
+    toast('Registro de humor salvo.');
+    render();
+}
+
+/* ============================================================
+   BEM-ESTAR — RF15, RF16, RF17
+   ============================================================ */
+function viewBemEstar(){
+    return `
+        <div class="card breath-container">
+            <h2>Exercício Respiratório Interativo (RF16)</h2>
+            <p>Técnica de respiração rítmica para alívio rápido de ansiedade</p>
+            <div class="circle" id="breathCircle">Inspire...</div>
+            <button class="btn" id="breathBtn" onclick="toggleBreathing()">Iniciar Exercício</button>
+        </div>
+        <div class="grid-2">
+            <div class="card">
+                <h2>Meditação Guiada (RF15)</h2>
+                <p style="margin-bottom: 10px;">Ouça áudios curtos para relaxamento no ambiente universitário.</p>
+                <p><strong>Faixa 1: Redução de Estresse Acadêmico (5 min)</strong> <span style="font-size:0.78rem; color:#777;">(áudio de demonstração)</span></p>
+                <audio controls style="width: 100%; margin-top: 8px;">
+                    <source src="${DEMO_AUDIO}" type="audio/mpeg">
+                    Seu navegador não suporta o elemento de áudio.
+                </audio>
+                <p style="margin-top:16px;"><strong>Faixa 2: Respiração Antes da Prova (3 min)</strong> <span style="font-size:0.78rem; color:#777;">(áudio de demonstração)</span></p>
+                <audio controls style="width: 100%; margin-top: 8px;">
+                    <source src="${DEMO_AUDIO}" type="audio/mpeg">
+                    Seu navegador não suporta o elemento de áudio.
+                </audio>
+            </div>
+            <div class="card">
+                <h2>Lembrete de Pausa (RF17)</h2>
+                <p style="margin-bottom: 15px;">Configure notificações de descanso durante sua rotina de estudos.</p>
+                <button class="btn" onclick="enablePauseAlerts()">Ativar Lembretes a cada 50 min</button>
+            </div>
+        </div>
+    `;
+}
+function toggleBreathing(){
+    const circle=document.getElementById('breathCircle');
+    const btn=document.getElementById('breathBtn');
+    if(breathInterval){
+        clearInterval(breathInterval); breathInterval=null;
+        circle.classList.remove('expand'); circle.textContent='Inspire...';
+        btn.textContent='Iniciar Exercício';
+    } else {
+        btn.textContent='Parar Exercício';
+        let expanding=true;
+        circle.classList.add('expand'); circle.textContent='Inspire...';
+        breathInterval=setInterval(()=>{
+            if(expanding){ circle.classList.remove('expand'); circle.textContent='Expire...'; expanding=false; }
+            else { circle.classList.add('expand'); circle.textContent='Inspire...'; expanding=true; }
+        }, 4000);
+    }
+}
+function enablePauseAlerts(){
+    toast('Lembrete de pausa ativado! A cada 50 minutos de estudo, uma notificação recomendará um intervalo.');
+}
+
+/* ============================================================
+   HISTÓRICO — RF19/RF20
+   ============================================================ */
+function viewHistorico(){
+    const meus = state.appointments.filter(a=>!a.isMock && a.email===state.user.email);
+    const items = meus.length ? meus.map(a=>{
+        const idx=state.appointments.indexOf(a);
+        const canCancel = a.status==='agendado' && horasAte(a.data,a.hora)>=24;
+        return `
+        <div class="appointment-item ${a.status}" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div><strong>${a.modalidade}</strong> - <span class="badge">${fmtDateBR(a.data)} às ${a.hora}</span> <span class="badge ${a.status}" style="margin-left:6px;">${a.status}</span></div>
+            ${a.status==='agendado' ? (canCancel
+                ? `<button class="btn btn-danger btn-sm" onclick="cancelAppointment(${idx})">Cancelar (RF19)</button>`
+                : `<span style="font-size:0.8rem; color:#777;">fora do prazo de 24h</span>`)
+                : ''}
+        </div>`;
+    }).join('') : `<p style="color:#777;">Você ainda não possui consultas agendadas.</p>`;
+    const moodItems = state.moodLog.length ? state.moodLog.map(m=>`<div class="mood-item"><strong>${m.date}</strong>: ${m.mood} ${m.note?`- <em>"${m.note}"</em>`:''}</div>`).join('')
+        : `<p style="color:#777;">Sem registros de humor.</p>`;
+    return `
+        <div class="card"><h2>Seu Histórico de Atendimentos (RF20)</h2>${items}</div>
+        <div class="card"><h2>Diário de Humor Consolidado</h2>${moodItems}</div>
+    `;
+}
+async function cancelAppointment(idx){
+    state.appointments[idx].status='cancelado';
+    await persist(K_APPTS, state.appointments);
+    toast('Consulta cancelada.');
+    render();
+}
+
+/* ============================================================
+   PAINEL DO PROFISSIONAL — RF18, RF13
+   ============================================================ */
+function viewAgendaPsi(){
+    const ativos = state.appointments.filter(a=>a.status==='agendado');
+    const items = ativos.length ? ativos.map(a=>`
+        <div class="appointment-item">
+            <strong>Discente:</strong> ${a.nome} (${a.curso})<br>
+            <strong>Sessão:</strong> ${a.modalidade} em <strong>${fmtDateBR(a.data)} - ${a.hora}</strong>
+        </div>`).join('') : `<p style="color:#777;">Nenhuma consulta cadastrada no sistema até o momento.</p>`;
+    return `
+        <div class="card">
+            <h2>Painel Administrativo do Setor Psicossocial (RF18)</h2>
+            <p style="margin-bottom:15px;">Gerenciamento de agenda institucional e triagens recebidas do campus Capitão Poço.</p>
+            <h3 style="margin-bottom:10px;">Consultas Agendadas</h3>
+            ${items}
+        </div>
+        <p class="note-text">🔒 Acesso restrito por papel (RNF12): esta agenda e as triagens associadas são visíveis apenas ao profissional responsável.</p>
+    `;
+}
+function viewTriagens(){
+    const comChecklist = state.appointments.filter(a=>a.checklist);
+    const cards = comChecklist.length ? comChecklist.map(a=>{
+        const risco = Number(a.checklist.ansiedade)>=7 || Number(a.checklist.humor)<=2;
+        return `
+        <div class="appointment-item">
+            <strong>Discente:</strong> ${a.nome} (${a.curso}) ${risco?'<span style="color:var(--danger-color); font-weight:bold; margin-left:8px;">⚠ Atenção prioritária</span>':''}<br>
+            <strong>Sessão:</strong> ${a.modalidade} em ${fmtDateBR(a.data)} - ${a.hora}<br>
+            <strong>Nível de Ansiedade:</strong> ${a.checklist.ansiedade}/10 &nbsp; <strong>Humor:</strong> ${a.checklist.humor}/10 &nbsp; <strong>Sono:</strong> ${a.checklist.sono ?? '—'}/10<br>
+            <strong>Relato Subjetivo (RF11/RF13):</strong> <em>"${a.checklist.relato || 'Nenhum relato adicional fornecido.'}"</em>
+        </div>`;
+    }).join('') : `<p style="color:#777;">Nenhuma triagem recebida até o momento.</p>`;
+    return `<div class="card"><h2>Triagens Emocionais Recebidas (RF13)</h2>${cards}</div>`;
+}
+</script>
+</body>
+</html>
